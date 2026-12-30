@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf9f7;
+  --foreground: #111110;
+  --surface: #ffffff;
+  --surface-muted: #f2f1ed;
+  --muted-foreground: #686660;
+  --border: #e3e1db;
+  --border-strong: #c9c6be;
+  --accent: #c84b31;
+  --accent-hover: #ad3f28;
+  --accent-soft: #f9ebe7;
+  --ink-panel: #111110;
+  --ink-panel-foreground: #f7f6f2;
+  --ink-panel-muted: #9a9890;
+  --ink-panel-border: #262623;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0e0e0d;
+    --foreground: #f3f2ee;
+    --surface: #151513;
+    --surface-muted: #1d1d1a;
+    --muted-foreground: #9b9991;
+    --border: #272723;
+    --border-strong: #3a3a34;
+    --accent: #e06a4f;
+    --accent-hover: #ea7d63;
+    --accent-soft: #2b1a16;
+    --ink-panel: #090908;
+    --ink-panel-foreground: #f3f2ee;
+    --ink-panel-muted: #8c8a82;
+    --ink-panel-border: #20201d;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-ink-panel: var(--ink-panel);
+  --color-ink-panel-foreground: var(--ink-panel-foreground);
+  --color-ink-panel-muted: var(--ink-panel-muted);
+  --color-ink-panel-border: var(--ink-panel-border);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
 }

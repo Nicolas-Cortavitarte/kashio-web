@@ -76,7 +76,7 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     icon: "products",
     group: "catalog",
     roles: ["ADMIN"],
-    implemented: false,
+    implemented: true,
   },
   {
     id: "categories",

@@ -6,6 +6,7 @@ import { isApiError } from "@/lib/api/client";
 import type { PaginationMeta } from "@/lib/api/types";
 import { formatPen } from "@/lib/format/currency";
 import { formatDateTime } from "@/lib/format/date";
+import { hasMaxTwoDecimals } from "@/lib/validation/fields";
 import { cashRegistersService } from "../cash-registers.service";
 import {
   CASH_STATUS_LABELS,
@@ -188,6 +189,11 @@ export function CashRegistersManager() {
       parsedAmount < 0
     ) {
       setOpenError("Ingresa un monto inicial válido (0 o mayor).");
+      return;
+    }
+
+    if (!hasMaxTwoDecimals(openingAmount)) {
+      setOpenError("Usa máximo 2 decimales (ej. 150.00).");
       return;
     }
 

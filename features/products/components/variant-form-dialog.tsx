@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { isApiError } from "@/lib/api/client";
+import { hasMaxTwoDecimals, isValidSku } from "@/lib/validation/fields";
 import { productsService } from "../products.service";
 import type { AdminProductVariant } from "../types";
 import { generateVariantSku } from "../utils/product-helpers";
@@ -102,6 +103,8 @@ export function VariantFormDialog({
       errors.sku = "Ingresa el código de esta variante.";
     } else if (sku.trim().length > 60) {
       errors.sku = "Máximo 60 caracteres.";
+    } else if (!isValidSku(sku.trim().toUpperCase())) {
+      errors.sku = "Usa solo letras, números y guiones (sin espacios).";
     }
 
     if (!size.trim()) {
@@ -140,6 +143,8 @@ export function VariantFormDialog({
       const parsedPrice = Number(priceOverride);
       if (!Number.isFinite(parsedPrice) || parsedPrice < 0.01) {
         errors.priceOverride = "Debe ser mayor a 0 (o déjalo vacío).";
+      } else if (!hasMaxTwoDecimals(priceOverride)) {
+        errors.priceOverride = "Usa máximo 2 decimales (ej. 429.90).";
       }
     }
 
@@ -270,6 +275,7 @@ export function VariantFormDialog({
                 id="variant-size"
                 type="text"
                 autoFocus={!isEdit}
+                maxLength={20}
                 placeholder="42 / M"
                 value={size}
                 onChange={(event) => handleSizeChange(event.target.value)}
@@ -293,6 +299,7 @@ export function VariantFormDialog({
               <input
                 id="variant-color"
                 type="text"
+                maxLength={40}
                 placeholder="Negro"
                 value={color}
                 onChange={(event) => handleColorChange(event.target.value)}
@@ -335,6 +342,7 @@ export function VariantFormDialog({
             <input
               id="variant-sku"
               type="text"
+              maxLength={60}
               placeholder="Se genera con el nombre, talla y color"
               value={sku}
               onChange={(event) => {

@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { isApiError } from "@/lib/api/client";
 import { formatPen } from "@/lib/format/currency";
+import { hasMaxTwoDecimals } from "@/lib/validation/fields";
 import { cashRegistersService } from "../cash-registers.service";
 import type { CashRegisterDetail } from "../types";
 
@@ -54,6 +55,11 @@ export function CloseCashDialog({
 
     if (!hasValidAmount) {
       setFieldError("Ingresa un monto contado válido (0 o mayor).");
+      return;
+    }
+
+    if (!hasMaxTwoDecimals(actualCash)) {
+      setFieldError("Usa máximo 2 decimales (ej. 150.50).");
       return;
     }
 

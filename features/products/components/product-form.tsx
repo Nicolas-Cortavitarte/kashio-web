@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import type { Category } from "@/features/categories/types";
 import { isApiError } from "@/lib/api/client";
 import { formatPen } from "@/lib/format/currency";
+import { hasMaxTwoDecimals, isValidSlug } from "@/lib/validation/fields";
 import { productsService } from "../products.service";
 import type { AdminProduct } from "../types";
 import {
@@ -29,8 +30,6 @@ interface FieldErrors {
   basePrice?: string;
   costPrice?: string;
 }
-
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function ProductForm({
   mode,
@@ -96,11 +95,13 @@ export function ProductForm({
 
     if (!trimmedName) {
       errors.name = "Ingresa el nombre del producto.";
+    } else if (trimmedName.length < 2) {
+      errors.name = "Usa al menos 2 caracteres.";
     } else if (trimmedName.length > 150) {
       errors.name = "Máximo 150 caracteres.";
     }
 
-    if (trimmedSlug && !SLUG_PATTERN.test(trimmedSlug)) {
+    if (trimmedSlug && !isValidSlug(trimmedSlug)) {
       errors.slug = "Usa solo letras minúsculas, números y guiones.";
     } else if (trimmedSlug.length > 180) {
       errors.slug = "Máximo 180 caracteres.";
@@ -110,12 +111,20 @@ export function ProductForm({
       errors.description = "Máximo 2000 caracteres.";
     }
 
-    if (!basePrice.trim() || !Number.isFinite(parsedBase) || parsedBase < 0.01) {
+    if (
+      !basePrice.trim() ||
+      !Number.isFinite(parsedBase) ||
+      parsedBase < 0.01
+    ) {
       errors.basePrice = "Ingresa un precio de venta mayor a 0.";
+    } else if (!hasMaxTwoDecimals(basePrice)) {
+      errors.basePrice = "Usa máximo 2 decimales (ej. 399.90).";
     }
 
     if (!costPrice.trim() || !Number.isFinite(parsedCost) || parsedCost < 0) {
       errors.costPrice = "Ingresa un costo válido (0 o mayor).";
+    } else if (!hasMaxTwoDecimals(costPrice)) {
+      errors.costPrice = "Usa máximo 2 decimales (ej. 220.00).";
     }
 
     return errors;
@@ -198,6 +207,7 @@ export function ProductForm({
           <input
             id={`product-name-${mode}`}
             type="text"
+            maxLength={150}
             placeholder="Ej. Nike Air Force 1 Low"
             value={name}
             onChange={(event) => handleNameChange(event.target.value)}
@@ -277,6 +287,7 @@ export function ProductForm({
           <input
             id={`product-slug-${mode}`}
             type="text"
+            maxLength={180}
             placeholder="nike-air-force-1-low"
             value={slug}
             onChange={(event) => {
@@ -378,15 +389,21 @@ export function ProductForm({
         )}
 
         <div className="space-y-1.5 sm:col-span-2">
-          <label
-            htmlFor={`product-description-${mode}`}
-            className="block text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground"
-          >
-            Descripción
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor={`product-description-${mode}`}
+              className="block text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              Descripción
+            </label>
+            <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+              {description.length}/2000
+            </span>
+          </div>
           <textarea
             id={`product-description-${mode}`}
             rows={3}
+            maxLength={2000}
             placeholder="Materiales, corte, detalles de ajuste..."
             value={description}
             onChange={(event) => {

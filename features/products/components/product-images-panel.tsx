@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { ProductPhoto } from "@/components/ui/product-photo";
 import { isApiError } from "@/lib/api/client";
+import { isIntegerString } from "@/lib/validation/fields";
 import { productsService } from "../products.service";
 import type { ProductImage } from "../types";
 import { isValidHttpsUrl } from "../utils/product-helpers";
@@ -26,30 +28,15 @@ function ImageTile({
   onSetPrimary: (image: ProductImage) => void;
   onDelete: (image: ProductImage) => void;
 }) {
-  const [hasLoadError, setHasLoadError] = useState(false);
-
   return (
     <article className="flex flex-col border border-border bg-surface">
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-muted">
-        {hasLoadError ? (
-          <div className="flex h-full flex-col items-center justify-center px-4 text-center">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-              Vista previa no disponible
-            </p>
-            <p className="mt-1 break-all text-[11px] text-muted-foreground/80">
-              {image.url}
-            </p>
-          </div>
-        ) : (
-          <img
-            src={image.url}
-            alt={image.isPrimary ? "Foto principal del producto" : "Foto del producto"}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setHasLoadError(true)}
-            className="h-full w-full object-cover"
-          />
-        )}
+        <ProductPhoto
+          src={image.url}
+          alt={image.isPrimary ? "Foto principal del producto" : "Foto del producto"}
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          fallbackLabel="Vista previa no disponible"
+        />
 
         {image.isPrimary && (
           <span className="absolute left-2.5 top-2.5 bg-foreground px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-background">
@@ -133,11 +120,12 @@ export function ProductImagesPanel({
       return;
     }
 
-    const parsedOrder = Number(sortOrder);
-    const validOrder =
-      Number.isFinite(parsedOrder) && parsedOrder >= 0
-        ? Math.floor(parsedOrder)
-        : 0;
+    if (!isIntegerString(sortOrder) || Number(sortOrder) < 0) {
+      setSubmitError("El orden debe ser un número entero mayor o igual a 0.");
+      return;
+    }
+
+    const validOrder = Number(sortOrder);
 
     setIsSubmitting(true);
     try {
@@ -235,6 +223,7 @@ export function ProductImagesPanel({
             <input
               id="product-image-url"
               type="url"
+              maxLength={500}
               placeholder="https://..."
               value={url}
               onChange={(event) => {

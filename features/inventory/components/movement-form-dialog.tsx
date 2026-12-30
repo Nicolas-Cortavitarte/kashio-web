@@ -145,6 +145,8 @@ export function MovementFormDialog({
     const trimmedReason = reason.trim();
     if (!trimmedReason) {
       errors.reason = "Indica brevemente el motivo.";
+    } else if (trimmedReason.length < 3) {
+      errors.reason = "Describe el motivo con al menos 3 caracteres.";
     } else if (trimmedReason.length > 200) {
       errors.reason = "Máximo 200 caracteres.";
     }
@@ -392,12 +394,17 @@ export function MovementFormDialog({
           )}
 
           <div className="space-y-1.5">
-            <label
-              htmlFor="movement-reason"
-              className="block text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground"
-            >
-              Motivo
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="movement-reason"
+                className="block text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground"
+              >
+                Motivo
+              </label>
+              <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                {reason.length}/200
+              </span>
+            </div>
             <input
               id="movement-reason"
               type="text"

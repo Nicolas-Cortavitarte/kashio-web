@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { ProductPhoto } from "@/components/ui/product-photo";
 import { categoriesService } from "@/features/categories/categories.service";
 import type { Category } from "@/features/categories/types";
 import type { PaginationMeta } from "@/lib/api/types";
@@ -39,30 +40,18 @@ function ProductCard({
   product: PublicProductWithImage;
   categoryName?: string;
 }) {
-  const [imageFailed, setImageFailed] = useState(false);
-
   return (
     <Link
       href={`/products/${product.slug}`}
       className="group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4"
     >
-      <div className="aspect-[4/5] w-full overflow-hidden border border-border bg-surface-muted">
-        {product.primaryImageUrl && !imageFailed ? (
-          <img
-            src={product.primaryImageUrl}
-            alt={product.name}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setImageFailed(true)}
-            className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center px-4 text-center">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/75">
-              Kashio
-            </span>
-          </div>
-        )}
+      <div className="relative aspect-[4/5] w-full overflow-hidden border border-border bg-surface-muted">
+        <ProductPhoto
+          src={product.primaryImageUrl}
+          alt={product.name}
+          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+        />
       </div>
 
       <div className="mt-3 flex flex-1 flex-col justify-between gap-1">

@@ -73,6 +73,11 @@ export function LoginForm() {
         email: email.trim(),
         password,
       });
+      setEmail("");
+      setPassword("");
+      setShowPassword(false);
+      setFieldErrors({});
+      setSubmitError(null);
       setAuthenticatedUser(response.user);
       router.replace(nextPath);
     } catch (error) {

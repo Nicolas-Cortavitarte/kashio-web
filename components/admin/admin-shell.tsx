@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/auth-provider";
 import { ROLE_LABELS } from "@/features/auth/types";
 import { AdminSidebar } from "./admin-sidebar";
@@ -17,7 +16,6 @@ function getInitials(fullName: string): string {
 }
 
 export function AdminShell({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const { user, isLoggingOut, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -27,7 +25,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   async function handleLogout() {
     await logout();
-    router.replace("/login");
+    window.location.replace("/login");
   }
 
   return (

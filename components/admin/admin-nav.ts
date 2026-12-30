@@ -46,7 +46,7 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     icon: "orders",
     group: "operation",
     roles: ["ADMIN", "SELLER"],
-    implemented: false,
+    implemented: true,
   },
   {
     id: "cash-registers",
@@ -56,7 +56,7 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     icon: "cash",
     group: "operation",
     roles: ["ADMIN", "SELLER"],
-    implemented: false,
+    implemented: true,
   },
   {
     id: "inventory",

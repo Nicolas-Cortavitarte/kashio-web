@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { UserRole } from "@/features/auth/types";
 import { isApiError } from "@/lib/api/client";
+import { isValidEmail, isValidPersonName } from "@/lib/validation/fields";
 import type { StaffUser } from "../types";
 import { usersService } from "../users.service";
 
@@ -17,8 +18,6 @@ interface FieldErrors {
   email?: string;
   password?: string;
 }
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const ROLE_OPTIONS: {
   value: UserRole;
@@ -70,19 +69,21 @@ export function UserFormDialog({
 
     if (!trimmedName) {
       errors.fullName = "Ingresa el nombre completo.";
+    } else if (!isValidPersonName(trimmedName)) {
+      errors.fullName = "Ingresa un nombre válido.";
     } else if (trimmedName.length > 120) {
       errors.fullName = "Máximo 120 caracteres.";
     }
 
     if (!trimmedEmail) {
       errors.email = "Ingresa el correo electrónico.";
-    } else if (!EMAIL_PATTERN.test(trimmedEmail)) {
+    } else if (!isValidEmail(trimmedEmail)) {
       errors.email = "Revisa el formato del correo.";
     } else if (trimmedEmail.length > 150) {
       errors.email = "Máximo 150 caracteres.";
     }
 
-    if (!password) {
+    if (!password || !password.trim()) {
       errors.password = "Asigna una contraseña inicial.";
     } else if (password.length < 8) {
       errors.password = "Debe tener al menos 8 caracteres.";
@@ -200,6 +201,7 @@ export function UserFormDialog({
               type="text"
               autoFocus
               autoComplete="off"
+              maxLength={120}
               placeholder="Ej. María Pérez"
               value={fullName}
               onChange={(event) => {
@@ -230,6 +232,7 @@ export function UserFormDialog({
               type="email"
               autoComplete="off"
               inputMode="email"
+              maxLength={150}
               placeholder="vendedor@kashio.pe"
               value={email}
               onChange={(event) => {
@@ -260,6 +263,7 @@ export function UserFormDialog({
                 id="user-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
+                maxLength={128}
                 placeholder="Mínimo 8 caracteres"
                 value={password}
                 onChange={(event) => {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { isApiError } from "@/lib/api/client";
+import { isValidSlug } from "@/lib/validation/fields";
 import { categoriesService } from "../categories.service";
 import type { Category } from "../types";
 import { slugifyCategoryName } from "../utils/slugify";
@@ -18,8 +19,6 @@ interface FieldErrors {
   name?: string;
   slug?: string;
 }
-
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function CategoryFormDialog({
   mode,
@@ -76,12 +75,16 @@ export function CategoryFormDialog({
       errors.name = "Ingresa el nombre de la categoría.";
     } else if (trimmedName.length < 2) {
       errors.name = "Usa al menos 2 caracteres.";
+    } else if (trimmedName.length > 80) {
+      errors.name = "Máximo 80 caracteres.";
     }
 
     if (!trimmedSlug) {
       errors.slug = "Ingresa el enlace corto de la categoría.";
-    } else if (!SLUG_PATTERN.test(trimmedSlug)) {
+    } else if (!isValidSlug(trimmedSlug)) {
       errors.slug = "Usa solo letras minúsculas, números y guiones.";
+    } else if (trimmedSlug.length > 100) {
+      errors.slug = "Máximo 100 caracteres.";
     }
 
     return errors;
@@ -192,17 +195,23 @@ export function CategoryFormDialog({
           )}
 
           <div className="space-y-1.5">
-            <label
-              htmlFor="category-name"
-              className="block text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground"
-            >
-              Nombre
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="category-name"
+                className="block text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground"
+              >
+                Nombre
+              </label>
+              <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                {name.length}/80
+              </span>
+            </div>
             <input
               id="category-name"
               name="name"
               type="text"
               autoFocus
+              maxLength={80}
               placeholder="Ej. Zapatillas urbanas"
               value={name}
               onChange={(event) => handleNameChange(event.target.value)}
@@ -252,6 +261,7 @@ export function CategoryFormDialog({
               id="category-slug"
               name="slug"
               type="text"
+              maxLength={100}
               placeholder="zapatillas-urbanas"
               value={slug}
               onChange={(event) => handleSlugChange(event.target.value)}

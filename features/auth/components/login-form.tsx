@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { isApiError } from "@/lib/api/client";
+import { isValidEmail } from "@/lib/validation/fields";
 import { authService } from "../auth.service";
 import { useAuth } from "../auth-provider";
 import { getSafeRedirectPath } from "../utils/safe-redirect";
@@ -11,8 +12,6 @@ interface FormErrors {
   email?: string;
   password?: string;
 }
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function LoginForm() {
   const router = useRouter();
@@ -44,12 +43,14 @@ export function LoginForm() {
 
     if (!normalizedEmail) {
       errors.email = "Ingresa tu correo.";
-    } else if (!EMAIL_PATTERN.test(normalizedEmail)) {
+    } else if (!isValidEmail(normalizedEmail)) {
       errors.email = "Revisa el formato del correo.";
     }
 
     if (!password) {
       errors.password = "Ingresa tu contraseña.";
+    } else if (password.length > 128) {
+      errors.password = "Máximo 128 caracteres.";
     }
 
     return errors;
@@ -130,6 +131,7 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           inputMode="email"
+          maxLength={150}
           placeholder="nombre@kashio.pe"
           value={email}
           onChange={(event) => {
@@ -166,6 +168,7 @@ export function LoginForm() {
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
+            maxLength={128}
             placeholder="••••••••"
             value={password}
             onChange={(event) => {

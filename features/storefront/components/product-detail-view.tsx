@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { ProductPhoto } from "@/components/ui/product-photo";
 import { categoriesService } from "@/features/categories/categories.service";
 import type { ProductImage } from "@/features/products/types";
 import { isApiError } from "@/lib/api/client";
@@ -233,19 +234,13 @@ export function ProductDetailView() {
 
       <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
         <div className="space-y-4 lg:col-span-7">
-          <div className="aspect-[4/5] w-full overflow-hidden border border-border bg-surface-muted">
-            {activeImageUrl ? (
-              <img
-                src={activeImageUrl}
-                alt={product.name}
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center font-mono text-xs uppercase tracking-[0.22em] text-muted-foreground">
-                Kashio
-              </div>
-            )}
+          <div className="relative aspect-[4/5] w-full overflow-hidden border border-border bg-surface-muted">
+            <ProductPhoto
+              src={activeImageUrl}
+              alt={product.name}
+              priority
+              sizes="(max-width: 1024px) 100vw, 58vw"
+            />
           </div>
 
           {images.length > 1 && (
@@ -259,18 +254,17 @@ export function ProductDetailView() {
                     onClick={() => setActiveImageUrl(image.url)}
                     aria-label="Ver foto del producto"
                     aria-pressed={isSelected}
-                    className={`aspect-[4/5] overflow-hidden border bg-surface-muted transition ${
+                    className={`relative aspect-[4/5] overflow-hidden border bg-surface-muted transition ${
                       isSelected
                         ? "border-foreground ring-1 ring-foreground"
                         : "border-border opacity-75 hover:opacity-100"
                     }`}
                   >
-                    <img
+                    <ProductPhoto
                       src={image.url}
                       alt=""
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
+                      sizes="120px"
+                      fallbackLabel=""
                     />
                   </button>
                 );

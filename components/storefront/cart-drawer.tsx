@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { ProductPhoto } from "@/components/ui/product-photo";
 import { useCart } from "@/features/storefront/cart-provider";
 import { formatPen } from "@/lib/format/currency";
 
@@ -92,21 +93,13 @@ export function CartDrawer() {
                   <Link
                     href={`/products/${item.productSlug}`}
                     onClick={closeDrawer}
-                    className="h-24 w-20 shrink-0 overflow-hidden border border-border bg-surface-muted"
+                    className="relative h-24 w-20 shrink-0 overflow-hidden border border-border bg-surface-muted"
                   >
-                    {item.imageUrl ? (
-                      <img
-                        src={item.imageUrl}
-                        alt={item.productName}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                        Kashio
-                      </div>
-                    )}
+                    <ProductPhoto
+                      src={item.imageUrl}
+                      alt={item.productName}
+                      sizes="80px"
+                    />
                   </Link>
 
                   <div className="flex min-w-0 flex-1 flex-col justify-between">

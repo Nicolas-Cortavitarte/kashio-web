@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { isApiError } from "@/lib/api/client";
+import { isValidOrderCode, isValidPhone } from "@/lib/validation/fields";
 import { storefrontService } from "../storefront.service";
 import type { PublicOrder } from "../types";
 import { PublicOrderSummary } from "./public-order-summary";
@@ -78,6 +79,16 @@ export function TrackOrderView() {
       return;
     }
 
+    if (!isValidOrderCode(trimmedCode)) {
+      setErrorMessage("Revisa el código de pedido (solo letras, números y guiones).");
+      return;
+    }
+
+    if (!isValidPhone(trimmedPhone)) {
+      setErrorMessage("Ingresa un teléfono válido (7 a 15 dígitos).");
+      return;
+    }
+
     setErrorMessage(null);
     setOrder(null);
     setIsSearching(true);
@@ -139,6 +150,7 @@ export function TrackOrderView() {
           <input
             id="track-code"
             type="text"
+            maxLength={32}
             placeholder="SC-A3F91C2B"
             value={orderCode}
             onChange={(event) => setOrderCode(event.target.value.toUpperCase())}
@@ -158,6 +170,7 @@ export function TrackOrderView() {
             id="track-phone"
             type="tel"
             inputMode="tel"
+            maxLength={20}
             placeholder="999888777"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}

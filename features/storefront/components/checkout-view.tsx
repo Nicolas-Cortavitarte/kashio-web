@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { ProductPhoto } from "@/components/ui/product-photo";
 import type { DeliveryType, PaymentMethod } from "@/features/orders/types";
 import { isApiError } from "@/lib/api/client";
 import { formatPen } from "@/lib/format/currency";
+import { isValidPersonName, isValidPhone } from "@/lib/validation/fields";
 import { useCart } from "../cart-provider";
 import { storefrontService } from "../storefront.service";
 import type { PublicOrder } from "../types";
@@ -64,6 +66,8 @@ export function CheckoutView() {
     const trimmedName = customerName.trim();
     if (!trimmedName) {
       errors.customerName = "Ingresa tu nombre completo.";
+    } else if (!isValidPersonName(trimmedName)) {
+      errors.customerName = "Ingresa un nombre válido.";
     } else if (trimmedName.length > 120) {
       errors.customerName = "Máximo 120 caracteres.";
     }
@@ -71,14 +75,16 @@ export function CheckoutView() {
     const trimmedPhone = customerPhone.trim();
     if (!trimmedPhone) {
       errors.customerPhone = "Ingresa tu teléfono o WhatsApp.";
-    } else if (trimmedPhone.length < 7 || trimmedPhone.length > 20) {
-      errors.customerPhone = "Ingresa un número de teléfono válido.";
+    } else if (!isValidPhone(trimmedPhone)) {
+      errors.customerPhone = "Ingresa un teléfono válido (7 a 15 dígitos).";
     }
 
     if (deliveryType === "DELIVERY") {
       const trimmedZone = deliveryZone.trim();
       if (!trimmedZone) {
         errors.deliveryZone = "Indica tu distrito o zona de entrega.";
+      } else if (trimmedZone.length < 3) {
+        errors.deliveryZone = "Indica un distrito o zona más específica.";
       } else if (trimmedZone.length > 120) {
         errors.deliveryZone = "Máximo 120 caracteres.";
       }
@@ -252,6 +258,7 @@ export function CheckoutView() {
                   id="checkout-name"
                   type="text"
                   autoComplete="name"
+                  maxLength={120}
                   placeholder="Ej. Andrea Torres"
                   value={customerName}
                   onChange={(event) => {
@@ -285,6 +292,7 @@ export function CheckoutView() {
                   type="tel"
                   autoComplete="tel"
                   inputMode="tel"
+                  maxLength={20}
                   placeholder="999888777"
                   value={customerPhone}
                   onChange={(event) => {
@@ -363,6 +371,7 @@ export function CheckoutView() {
                 <input
                   id="checkout-zone"
                   type="text"
+                  maxLength={120}
                   placeholder="Ej. Miraflores, Lima"
                   value={deliveryZone}
                   onChange={(event) => {
@@ -441,16 +450,13 @@ export function CheckoutView() {
                 className="flex items-start justify-between gap-4 py-3.5 text-sm"
               >
                 <div className="flex min-w-0 gap-3">
-                  <div className="h-14 w-12 shrink-0 overflow-hidden border border-border bg-surface-muted">
-                    {item.imageUrl ? (
-                      <img
-                        src={item.imageUrl}
-                        alt={item.productName}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : null}
+                  <div className="relative h-14 w-12 shrink-0 overflow-hidden border border-border bg-surface-muted">
+                    <ProductPhoto
+                      src={item.imageUrl}
+                      alt={item.productName}
+                      sizes="48px"
+                      fallbackLabel=""
+                    />
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-medium text-foreground">

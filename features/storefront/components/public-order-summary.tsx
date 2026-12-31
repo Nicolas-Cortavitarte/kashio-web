@@ -7,6 +7,7 @@ import {
   PAYMENT_METHOD_LABELS,
   type OrderStatus,
 } from "@/features/orders/types";
+import { buildCustomerOrderWhatsAppUrl } from "@/features/orders/utils/whatsapp";
 import { formatPen } from "@/lib/format/currency";
 import { formatDateTime } from "@/lib/format/date";
 import type { PublicOrder } from "../types";
@@ -21,7 +22,13 @@ function getStepIndex(status: OrderStatus): number {
   return ORDER_STEPS.findIndex((step) => step.status === status);
 }
 
-export function PublicOrderSummary({ order }: { order: PublicOrder }) {
+export function PublicOrderSummary({
+  order,
+  customerPhone,
+}: {
+  order: PublicOrder;
+  customerPhone?: string;
+}) {
   const [copied, setCopied] = useState(false);
 
   const itemsSubtotal = order.items.reduce(
@@ -30,6 +37,14 @@ export function PublicOrderSummary({ order }: { order: PublicOrder }) {
   );
   const currentStep = getStepIndex(order.status);
   const isCancelled = order.status === "CANCELLED";
+  const whatsappUrl =
+    customerPhone && typeof window !== "undefined"
+      ? buildCustomerOrderWhatsAppUrl({
+          order,
+          customerPhone,
+          origin: window.location.origin,
+        })
+      : null;
 
   async function handleCopyCode() {
     try {
@@ -186,6 +201,20 @@ export function PublicOrderSummary({ order }: { order: PublicOrder }) {
             </dd>
           </div>
         </dl>
+
+        {whatsappUrl && (
+          <div className="mt-6 border-t border-border pt-5">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-sm border border-border-strong bg-surface px-4 text-xs font-medium text-foreground transition hover:border-foreground sm:w-fit"
+            >
+              <span>Enviar resumen y código por WhatsApp</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        )}
       </div>
     </div>
   );

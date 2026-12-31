@@ -7,6 +7,7 @@ import { categoriesService } from "@/features/categories/categories.service";
 import type { Category } from "@/features/categories/types";
 import type { PaginationMeta } from "@/lib/api/types";
 import { formatPen } from "@/lib/format/currency";
+import { useCart } from "../cart-provider";
 import { storefrontService } from "../storefront.service";
 import type { PublicProductWithImage } from "../types";
 
@@ -19,13 +20,24 @@ function ProductGridSkeleton() {
     <div
       role="status"
       aria-label="Cargando catálogo"
-      className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4"
+      className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
     >
       {Array.from({ length: 8 }).map((_, index) => (
-        <div key={index} className="space-y-3">
+        <div
+          key={index}
+          className="flex flex-col border border-border bg-surface"
+        >
           <div className="aspect-[4/5] w-full animate-pulse bg-surface-muted" />
-          <div className="h-4 w-3/4 animate-pulse rounded-sm bg-surface-muted" />
-          <div className="h-3.5 w-1/3 animate-pulse rounded-sm bg-surface-muted" />
+          <div className="space-y-3 p-4">
+            <div className="h-3 w-20 animate-pulse rounded-sm bg-surface-muted" />
+            <div className="h-4 w-3/4 animate-pulse rounded-sm bg-surface-muted" />
+            <div className="flex gap-1.5">
+              <div className="h-6 w-10 animate-pulse rounded-sm bg-surface-muted" />
+              <div className="h-6 w-10 animate-pulse rounded-sm bg-surface-muted" />
+            </div>
+            <div className="h-6 w-24 animate-pulse rounded-sm bg-surface-muted" />
+            <div className="h-10 w-full animate-pulse rounded-sm bg-surface-muted" />
+          </div>
         </div>
       ))}
       <span className="sr-only">Cargando catálogo...</span>
@@ -40,37 +52,148 @@ function ProductCard({
   product: PublicProductWithImage;
   categoryName?: string;
 }) {
+  const { addItem } = useCart();
+
+  const defaultVariant = useMemo(
+    () =>
+      product.variants.find((variant) => variant.stock > 0) ??
+      product.variants[0] ??
+      null,
+    [product.variants]
+  );
+
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    defaultVariant?.id ?? ""
+  );
+
+  const selectedVariant = useMemo(
+    () =>
+      product.variants.find((variant) => variant.id === selectedVariantId) ??
+      defaultVariant,
+    [product.variants, selectedVariantId, defaultVariant]
+  );
+
+  const visibleVariants = product.variants.slice(0, 4);
+  const remainingCount = Math.max(0, product.variants.length - 4);
+  const displayedPrice = selectedVariant
+    ? selectedVariant.effectivePrice
+    : product.basePrice;
+  const isOutOfStock = !selectedVariant || selectedVariant.stock <= 0;
+
+  function handleAddToBag() {
+    if (!selectedVariant || selectedVariant.stock <= 0) return;
+
+    addItem({
+      variantId: selectedVariant.id,
+      productId: product.id,
+      productSlug: product.slug,
+      productName: product.name,
+      imageUrl: product.primaryImageUrl,
+      size: selectedVariant.size,
+      color: selectedVariant.color,
+      unitPrice: selectedVariant.effectivePrice,
+      maxStock: selectedVariant.stock,
+      quantity: 1,
+    });
+  }
+
   return (
-    <Link
-      href={`/products/${product.slug}`}
-      className="group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4"
-    >
-      <div className="relative aspect-[4/5] w-full overflow-hidden border border-border bg-surface-muted">
+    <article className="group flex flex-col border border-border bg-surface transition hover:border-border-strong">
+      <Link
+        href={`/products/${product.slug}`}
+        className="relative block aspect-[4/5] w-full overflow-hidden border-b border-border bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+      >
         <ProductPhoto
           src={product.primaryImageUrl}
           alt={product.name}
-          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
         />
-      </div>
+      </Link>
 
-      <div className="mt-3 flex flex-1 flex-col justify-between gap-1">
-        <div>
-          {categoryName && (
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-              {categoryName}
-            </p>
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-center justify-between gap-2">
+          <p className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            {categoryName ?? "Kashio"}
+          </p>
+          {selectedVariant && selectedVariant.stock > 0 && selectedVariant.stock <= 3 && (
+            <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.08em] text-accent">
+              Últimas {selectedVariant.stock}
+            </span>
           )}
-          <h2 className="mt-0.5 text-sm font-medium text-foreground underline-offset-4 group-hover:underline">
-            {product.name}
-          </h2>
         </div>
 
-        <p className="font-mono text-sm tabular-nums text-foreground">
-          {formatPen(product.basePrice)}
-        </p>
+        <Link
+          href={`/products/${product.slug}`}
+          className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug text-foreground underline-offset-4 hover:underline"
+        >
+          {product.name}
+        </Link>
+
+        <div className="mt-3 flex min-h-[1.75rem] flex-wrap items-center gap-1.5">
+          {visibleVariants.length > 0 ? (
+            <>
+              {visibleVariants.map((variant) => {
+                const isSelected = selectedVariant?.id === variant.id;
+                const soldOut = variant.stock <= 0;
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    onClick={() => setSelectedVariantId(variant.id)}
+                    aria-pressed={isSelected}
+                    title={`${variant.size} · ${variant.color}`}
+                    className={`rounded-sm border px-2 py-0.5 text-[11px] font-medium transition ${
+                      isSelected
+                        ? "border-foreground bg-foreground text-background"
+                        : soldOut
+                          ? "border-border bg-surface-muted/50 text-muted-foreground line-through"
+                          : "border-border bg-surface-muted text-foreground hover:border-foreground"
+                    }`}
+                  >
+                    {variant.size}
+                  </button>
+                );
+              })}
+              {remainingCount > 0 && (
+                <Link
+                  href={`/products/${product.slug}`}
+                  className="px-1 font-mono text-[10px] text-muted-foreground hover:text-foreground"
+                >
+                  +{remainingCount}
+                </Link>
+              )}
+            </>
+          ) : (
+            <span className="rounded-sm border border-border bg-surface-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+              Sin tallas
+            </span>
+          )}
+        </div>
+
+        <div className="mt-auto pt-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="font-mono text-lg font-semibold tabular-nums text-foreground">
+              {formatPen(displayedPrice)}
+            </p>
+            {selectedVariant && (
+              <p className="truncate text-[11px] text-muted-foreground">
+                {selectedVariant.color}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="button"
+            disabled={isOutOfStock}
+            onClick={handleAddToBag}
+            className="mt-3 flex h-10 w-full items-center justify-center rounded-sm bg-foreground px-4 text-xs font-medium text-background transition hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted-foreground"
+          >
+            {isOutOfStock ? "Agotado" : "Agregar a la bolsa"}
+          </button>
+        </div>
       </div>
-    </Link>
+    </article>
   );
 }
 
@@ -134,21 +257,28 @@ export function CatalogView() {
 
         const enriched = await Promise.all(
           response.data.map(async (product): Promise<PublicProductWithImage> => {
-            try {
-              const images = await storefrontService.getProductImages(
+            const [imagesResult, variantsResult] = await Promise.allSettled([
+              storefrontService.getProductImages(product.id, controller.signal),
+              storefrontService.getProductVariants(
                 product.id,
                 controller.signal
-              );
-              const primary =
-                images.find((img) => img.isPrimary) ??
-                [...images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
-              return {
-                ...product,
-                primaryImageUrl: primary?.url ?? null,
-              };
-            } catch {
-              return { ...product, primaryImageUrl: null };
-            }
+              ),
+            ]);
+
+            const images =
+              imagesResult.status === "fulfilled" ? imagesResult.value : [];
+            const variants =
+              variantsResult.status === "fulfilled" ? variantsResult.value : [];
+
+            const primary =
+              images.find((img) => img.isPrimary) ??
+              [...images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
+
+            return {
+              ...product,
+              primaryImageUrl: primary?.url ?? null,
+              variants,
+            };
           })
         );
 
@@ -337,7 +467,7 @@ export function CatalogView() {
 
         {loadState === "ready" && products.length > 0 && (
           <>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {products.map((product) => (
                 <ProductCard
                   key={product.id}

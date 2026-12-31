@@ -61,3 +61,48 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
 }
+
+.leaflet-container {
+  background: #f2f2ef;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+.leaflet-tile-pane {
+  filter: saturate(0.72) brightness(1.04) contrast(0.91);
+}
+
+.leaflet-bar {
+  border: 1px solid #d4d3ce !important;
+  border-radius: 2px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+  overflow: hidden;
+}
+
+.leaflet-bar a {
+  background: #ffffff !important;
+  color: #181816 !important;
+  border-bottom: 1px solid #e6e5e0 !important;
+  width: 30px !important;
+  height: 30px !important;
+  line-height: 28px !important;
+  font-weight: 500 !important;
+}
+
+.leaflet-bar a:last-child {
+  border-bottom: none !important;
+}
+
+.leaflet-bar a:hover {
+  background: #f5f5f2 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #5a5954 !important;
+  font-size: 9px !important;
+  padding: 2px 6px !important;
+}
+
+.leaflet-control-attribution a {
+  color: #5a5954 !important;
+}

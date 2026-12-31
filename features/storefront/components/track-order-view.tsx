@@ -3,7 +3,11 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { isApiError } from "@/lib/api/client";
-import { isValidOrderCode, isValidPhone } from "@/lib/validation/fields";
+import {
+  isValidOrderCode,
+  isValidPhone,
+  normalizePeruPhone,
+} from "@/lib/validation/fields";
 import { storefrontService } from "../storefront.service";
 import type { PublicOrder } from "../types";
 import { PublicOrderSummary } from "./public-order-summary";
@@ -72,10 +76,10 @@ export function TrackOrderView() {
     if (isSearching) return;
 
     const trimmedCode = orderCode.trim();
-    const trimmedPhone = phone.trim();
+    const trimmedPhone = normalizePeruPhone(phone);
 
-    if (!trimmedCode || !trimmedPhone) {
-      setErrorMessage("Ingresa tanto el código del pedido como tu teléfono.");
+    if (!trimmedCode || !phone.trim()) {
+      setErrorMessage("Ingresa tanto el código del pedido como tu celular.");
       return;
     }
 
@@ -85,7 +89,9 @@ export function TrackOrderView() {
     }
 
     if (!isValidPhone(trimmedPhone)) {
-      setErrorMessage("Ingresa un teléfono válido (7 a 15 dígitos).");
+      setErrorMessage(
+        "Ingresa un celular de Perú válido (9 dígitos, empieza con 9)."
+      );
       return;
     }
 
@@ -164,13 +170,13 @@ export function TrackOrderView() {
             htmlFor="track-phone"
             className="block text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground"
           >
-            Teléfono
+            Celular
           </label>
           <input
             id="track-phone"
             type="tel"
-            inputMode="tel"
-            maxLength={20}
+            inputMode="numeric"
+            maxLength={12}
             placeholder="999888777"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
@@ -199,7 +205,12 @@ export function TrackOrderView() {
         </div>
       )}
 
-      {order && <PublicOrderSummary order={order} />}
+      {order && (
+        <PublicOrderSummary
+          order={order}
+          customerPhone={normalizePeruPhone(phone) || initialPhone}
+        />
+      )}
     </div>
   );
 }

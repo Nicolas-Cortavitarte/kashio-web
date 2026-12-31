@@ -9,6 +9,7 @@ import {
   PAYMENT_METHOD_LABELS,
   type StaffOrder,
 } from "../types";
+import { buildStaffOrderWhatsAppUrl } from "../utils/whatsapp";
 
 export type OrderActionType = "confirm" | "deliver" | "cancel";
 
@@ -48,6 +49,14 @@ export function OrderDetailDialog({
   const canConfirm = order.status === "PENDING";
   const canDeliver = order.status === "CONFIRMED";
   const canCancel = order.status === "PENDING" || order.status === "CONFIRMED";
+  const whatsappUrl =
+    typeof window !== "undefined"
+      ? buildStaffOrderWhatsAppUrl({
+          order,
+          customerPhone: order.customerPhone,
+          origin: window.location.origin,
+        })
+      : null;
 
   return (
     <div
@@ -196,43 +205,52 @@ export function OrderDetailDialog({
             </p>
           )}
 
-          {(canConfirm || canDeliver || canCancel) && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <div>
-                {canCancel && (
-                  <button
-                    type="button"
-                    onClick={() => onRequestAction(order, "cancel")}
-                    className="h-10 rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-muted-foreground transition hover:border-accent hover:text-accent"
-                  >
-                    Cancelar pedido
-                  </button>
-                )}
-              </div>
-
-              <div className="flex items-center gap-3">
-                {canConfirm && (
-                  <button
-                    type="button"
-                    disabled={!isCashOpen}
-                    onClick={() => onRequestAction(order, "confirm")}
-                    className="h-10 rounded-sm bg-foreground px-5 text-sm font-medium text-background transition hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Confirmar pedido
-                  </button>
-                )}
-                {canDeliver && (
-                  <button
-                    type="button"
-                    onClick={() => onRequestAction(order, "deliver")}
-                    className="h-10 rounded-sm bg-foreground px-5 text-sm font-medium text-background transition hover:bg-foreground/90"
-                  >
-                    Marcar entregado
-                  </button>
-                )}
-              </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <div className="flex flex-wrap items-center gap-3">
+              {canCancel && (
+                <button
+                  type="button"
+                  onClick={() => onRequestAction(order, "cancel")}
+                  className="h-10 rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-muted-foreground transition hover:border-accent hover:text-accent"
+                >
+                  Cancelar pedido
+                </button>
+              )}
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-sm border border-border-strong bg-surface px-4 text-sm font-medium text-foreground transition hover:border-foreground"
+                >
+                  <span>WhatsApp</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
             </div>
-          )}
+
+            <div className="flex items-center gap-3">
+              {canConfirm && (
+                <button
+                  type="button"
+                  disabled={!isCashOpen}
+                  onClick={() => onRequestAction(order, "confirm")}
+                  className="h-10 rounded-sm bg-foreground px-5 text-sm font-medium text-background transition hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Confirmar pedido
+                </button>
+              )}
+              {canDeliver && (
+                <button
+                  type="button"
+                  onClick={() => onRequestAction(order, "deliver")}
+                  className="h-10 rounded-sm bg-foreground px-5 text-sm font-medium text-background transition hover:bg-foreground/90"
+                >
+                  Marcar entregado
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>

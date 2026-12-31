@@ -1,16 +1,32 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ProductPhoto } from "@/components/ui/product-photo";
 import type { DeliveryType, PaymentMethod } from "@/features/orders/types";
 import { isApiError } from "@/lib/api/client";
 import { formatPen } from "@/lib/format/currency";
-import { isValidPersonName, isValidPhone } from "@/lib/validation/fields";
+import {
+  isValidPersonName,
+  isValidPhone,
+  normalizePeruPhone,
+} from "@/lib/validation/fields";
 import { useCart } from "../cart-provider";
 import { storefrontService } from "../storefront.service";
 import type { PublicOrder } from "../types";
 import { PublicOrderSummary } from "./public-order-summary";
+
+const DeliveryMapPicker = dynamic(
+  () =>
+    import("./delivery-map-picker").then((mod) => mod.DeliveryMapPicker),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-64 animate-pulse border border-border bg-surface-muted" />
+    ),
+  }
+);
 
 interface FieldErrors {
   customerName?: string;
@@ -72,11 +88,12 @@ export function CheckoutView() {
       errors.customerName = "Máximo 120 caracteres.";
     }
 
-    const trimmedPhone = customerPhone.trim();
-    if (!trimmedPhone) {
-      errors.customerPhone = "Ingresa tu teléfono o WhatsApp.";
-    } else if (!isValidPhone(trimmedPhone)) {
-      errors.customerPhone = "Ingresa un teléfono válido (7 a 15 dígitos).";
+    const normalizedPhone = normalizePeruPhone(customerPhone);
+    if (!customerPhone.trim()) {
+      errors.customerPhone = "Ingresa tu celular de Perú.";
+    } else if (!isValidPhone(normalizedPhone)) {
+      errors.customerPhone =
+        "Ingresa un celular de Perú válido (9 dígitos, empieza con 9).";
     }
 
     if (deliveryType === "DELIVERY") {
@@ -105,7 +122,7 @@ export function CheckoutView() {
       return;
     }
 
-    const trimmedPhone = customerPhone.trim();
+    const trimmedPhone = normalizePeruPhone(customerPhone);
 
     setIsSubmitting(true);
     try {
@@ -163,7 +180,10 @@ export function CheckoutView() {
           </p>
         </header>
 
-        <PublicOrderSummary order={createdOrder} />
+        <PublicOrderSummary
+          order={createdOrder}
+          customerPhone={submittedPhone}
+        />
 
         <div className="flex flex-wrap items-center gap-3">
           <Link
@@ -230,7 +250,7 @@ export function CheckoutView() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="space-y-8 lg:col-span-7"
+          className="min-w-0 space-y-8 lg:col-span-7"
         >
           {submitError && (
             <div
@@ -241,7 +261,7 @@ export function CheckoutView() {
             </div>
           )}
 
-          <fieldset className="space-y-4">
+          <fieldset className="min-w-0 space-y-4">
             <legend className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
               1. Tus datos
             </legend>
@@ -285,14 +305,14 @@ export function CheckoutView() {
                   htmlFor="checkout-phone"
                   className="block text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground"
                 >
-                  Teléfono / WhatsApp
+                  Celular / WhatsApp
                 </label>
                 <input
                   id="checkout-phone"
                   type="tel"
                   autoComplete="tel"
-                  inputMode="tel"
-                  maxLength={20}
+                  inputMode="numeric"
+                  maxLength={12}
                   placeholder="999888777"
                   value={customerPhone}
                   onChange={(event) => {
@@ -316,7 +336,7 @@ export function CheckoutView() {
             </div>
           </fieldset>
 
-          <fieldset className="space-y-4 border-t border-border pt-7">
+          <fieldset className="min-w-0 space-y-4 border-t border-border pt-7">
             <legend className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
               2. Entrega
             </legend>
@@ -361,21 +381,42 @@ export function CheckoutView() {
             </div>
 
             {deliveryType === "DELIVERY" && (
-              <div className="space-y-1.5 pt-1">
-                <label
-                  htmlFor="checkout-zone"
-                  className="block text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground"
-                >
-                  Distrito o zona en Lima
-                </label>
-                <input
-                  id="checkout-zone"
-                  type="text"
-                  maxLength={120}
-                  placeholder="Ej. Miraflores, Lima"
-                  value={deliveryZone}
-                  onChange={(event) => {
-                    setDeliveryZone(event.target.value);
+              <div className="space-y-4 pt-1">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="checkout-zone"
+                    className="block text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground"
+                  >
+                    Dirección o distrito en Lima
+                  </label>
+                  <input
+                    id="checkout-zone"
+                    type="text"
+                    maxLength={120}
+                    placeholder="Ej. Av. José Larco 123, Miraflores, Lima"
+                    value={deliveryZone}
+                    onChange={(event) => {
+                      setDeliveryZone(event.target.value);
+                      if (fieldErrors.deliveryZone) {
+                        setFieldErrors((prev) => ({
+                          ...prev,
+                          deliveryZone: undefined,
+                        }));
+                      }
+                    }}
+                    disabled={isSubmitting}
+                    className="h-11 w-full rounded-sm border border-border-strong bg-surface px-3.5 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition focus:border-foreground focus:ring-1 focus:ring-foreground disabled:opacity-60"
+                  />
+                  {fieldErrors.deliveryZone && (
+                    <p className="text-xs text-red-700 dark:text-red-400">
+                      {fieldErrors.deliveryZone}
+                    </p>
+                  )}
+                </div>
+
+                <DeliveryMapPicker
+                  onSelectAddress={(address) => {
+                    setDeliveryZone(address);
                     if (fieldErrors.deliveryZone) {
                       setFieldErrors((prev) => ({
                         ...prev,
@@ -383,19 +424,12 @@ export function CheckoutView() {
                       }));
                     }
                   }}
-                  disabled={isSubmitting}
-                  className="h-11 w-full rounded-sm border border-border-strong bg-surface px-3.5 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition focus:border-foreground focus:ring-1 focus:ring-foreground disabled:opacity-60"
                 />
-                {fieldErrors.deliveryZone && (
-                  <p className="text-xs text-red-700 dark:text-red-400">
-                    {fieldErrors.deliveryZone}
-                  </p>
-                )}
               </div>
             )}
           </fieldset>
 
-          <fieldset className="space-y-4 border-t border-border pt-7">
+          <fieldset className="min-w-0 space-y-4 border-t border-border pt-7">
             <legend className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
               3. Medio de pago preferido
             </legend>
@@ -438,7 +472,7 @@ export function CheckoutView() {
           </button>
         </form>
 
-        <aside className="border border-border bg-surface p-6 lg:sticky lg:top-24 lg:col-span-5">
+        <aside className="min-w-0 border border-border bg-surface p-6 lg:sticky lg:top-24 lg:col-span-5">
           <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
             Resumen de tu bolsa
           </h2>

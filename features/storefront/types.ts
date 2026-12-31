@@ -20,6 +20,7 @@ export interface PublicProduct {
 
 export interface PublicProductWithImage extends PublicProduct {
   primaryImageUrl: string | null;
+  variants: PublicProductVariant[];
 }
 
 export interface PublicProductVariant {

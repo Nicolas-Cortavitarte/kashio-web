@@ -1,14 +1,16 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SKU_PATTERN = /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
-const PHONE_CHARS_PATTERN = /^[+\d\s()-]+$/;
+const PERU_MOBILE_PATTERN = /^9\d{8}$/;
 const ORDER_CODE_PATTERN = /^[A-Z0-9-]+$/i;
 const LETTER_PATTERN = /\p{L}/gu;
 const MAX_TWO_DECIMALS_PATTERN = /^\d+(?:\.\d{1,2})?$/;
 
 export function isValidEmail(value: string): boolean {
   const trimmed = value.trim();
-  return trimmed.length > 0 && trimmed.length <= 150 && EMAIL_PATTERN.test(trimmed);
+  return (
+    trimmed.length > 0 && trimmed.length <= 150 && EMAIL_PATTERN.test(trimmed)
+  );
 }
 
 export function isValidSlug(value: string): boolean {
@@ -25,13 +27,16 @@ export function isValidPersonName(value: string): boolean {
   return letters.length >= 2;
 }
 
-export function isValidPhone(value: string): boolean {
-  const trimmed = value.trim();
-  if (!trimmed || trimmed.length > 20 || !PHONE_CHARS_PATTERN.test(trimmed)) {
-    return false;
+export function normalizePeruPhone(value: string): string {
+  const digitsOnly = value.replace(/\D/g, "");
+  if (digitsOnly.length === 11 && digitsOnly.startsWith("51")) {
+    return digitsOnly.slice(2);
   }
-  const digitsOnly = trimmed.replace(/\D/g, "");
-  return digitsOnly.length >= 7 && digitsOnly.length <= 15;
+  return digitsOnly;
+}
+
+export function isValidPhone(value: string): boolean {
+  return PERU_MOBILE_PATTERN.test(normalizePeruPhone(value));
 }
 
 export function isValidOrderCode(value: string): boolean {
